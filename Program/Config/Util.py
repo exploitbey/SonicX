@@ -47,7 +47,7 @@ try:
 except:
     os_name = "None"
 
-tool_path = os.path.dirname(os.path.abspath(__file__)).split("Program\\")[0].split("Program/")[0].strip()
+tool_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def current_time_day_hour():
     return datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
@@ -94,22 +94,13 @@ def Clear():
         os.system("clear")
 
 def Reset():
-    if os_name == "Windows":
-        file = ['python', os.path.join(tool_path, "SonicX.py")]
-        subprocess.run(file)
-
-    elif os_name == "Linux":
-        file = ['python3', os.path.join(tool_path, "SonicX.py")]
-        subprocess.run(file)
+    file = [sys.executable, os.path.join(tool_path, "SonicX.py")]
+    subprocess.run(file, cwd=tool_path)
+    sys.exit(0)
 
 def StartProgram(program):
-    if os_name == "Windows":
-        file = ['python', os.path.join(tool_path, "Program", program)]
-        subprocess.run(file)
-        
-    elif os_name == "Linux":
-        file = ['python3', os.path.join(tool_path, "Program", program)]
-        subprocess.run(file)
+    file = [sys.executable, os.path.join(tool_path, "Program", program)]
+    subprocess.run(file, cwd=tool_path)
 
 def Slow(text):
     delay = 0.03
@@ -283,14 +274,18 @@ def MainColor2(text):
 
 def ChoiceUserAgent():
     file_user_agent = os.path.join(tool_path, "2-Input", "Headers", "UserAgent.txt")
+    default_user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.5414.120 Safari/537.36"
 
-    with open(file_user_agent, "r", encoding="utf-8") as file:
-        lines = file.readlines()
+    try:
+        with open(file_user_agent, "r", encoding="utf-8") as file:
+            lines = [line.strip() for line in file if line.strip()]
+    except OSError:
+        lines = []
 
     if lines:
-        user_agent = random.choice(lines).strip()
+        user_agent = random.choice(lines)
     else:
-        user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.5414.120 Safari/537.36"
+        user_agent = default_user_agent
     
     return user_agent
 
