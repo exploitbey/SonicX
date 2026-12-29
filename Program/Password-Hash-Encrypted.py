@@ -27,12 +27,15 @@ try:
  {BEFORE}03{AFTER}{white} SHA-1
  {BEFORE}04{AFTER}{white} SHA-256
  {BEFORE}05{AFTER}{white} PBKDF2 (SHA-256)
- {BEFORE}06{AFTER}{white} Base64 Decode
+ {BEFORE}06{AFTER}{white} Base64 Encode
     """)
 
-    choice = input(f"{BEFORE + current_time_hour() + AFTER} {INPUT} Encryption Method -> {reset}")
+    choice = input(f"{BEFORE + current_time_hour() + AFTER} {INPUT} Encryption Method -> {reset}").strip()
 
-    if choice not in ['1', '01', '2', '02', '3', '03', '4', '04', '5', '05', '6', '06']:
+    if choice in ['01', '02', '03', '04', '05', '06']:
+        choice = choice[1]
+
+    if choice not in ['1', '2', '3', '4', '5', '6']:
         ErrorChoice()
 
     password = input(f"{BEFORE + current_time_hour() + AFTER} {INPUT} Password to Encrypt -> {white}")
