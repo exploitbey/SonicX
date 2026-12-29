@@ -28,17 +28,47 @@ import json
 import threading
 
 try:
-    webhook = input(f"\n{BEFORE + current_time_hour() + AFTER} {INPUT} Webhook ? (y/n) -> {reset}")
+    webhook_enabled = False
+    webhook_url = ""
+    username_webhook = "SonicX"
+    avatar_webhook = ""
+    color_webhook = 0x3498DB
+
+    def CheckWebhook(url):
+        global username_webhook, avatar_webhook, color_webhook
+        try:
+            response = requests.get(url, timeout=5)
+        except requests.RequestException:
+            ErrorUrl()
+            return
+        if response.status_code != 200:
+            ErrorUrl()
+            return
+        try:
+            data = response.json()
+        except ValueError:
+            ErrorUrl()
+            return
+        username_webhook = data.get("name") or username_webhook
+        avatar_webhook = data.get("avatar") or avatar_webhook
+        color_webhook = data.get("accent_color") or color_webhook
+
+    webhook = input(f"\n{BEFORE + current_time_hour() + AFTER} {INPUT} Webhook ? (y/n) -> {reset}").strip()
     if webhook.lower() in ['y', 'yes']:
-        webhook_url = input(f"{BEFORE + current_time_hour() + AFTER} {INPUT} Webhook URL -> {reset}")
+        webhook_url = input(f"{BEFORE + current_time_hour() + AFTER} {INPUT} Webhook URL -> {reset}").strip()
         CheckWebhook(webhook_url)
+        webhook_enabled = True
 
     try:
         threads_number = int(input(f"{BEFORE + current_time_hour() + AFTER} {INPUT} Threads Number -> {reset}"))
     except ValueError:
         ErrorNumber()
+    if threads_number < 1:
+        ErrorNumber()
 
     def SendWebhook(embed_content):
+        if not webhook_enabled:
+            return
         payload = {
             'embeds': [embed_content],
             'username': username_webhook,
@@ -48,7 +78,7 @@ try:
         headers = {'Content-Type': 'application/json'}
 
         try:
-            requests.post(webhook_url, data=json.dumps(payload), headers=headers)
+            requests.post(webhook_url, data=json.dumps(payload), headers=headers, timeout=5)
         except requests.RequestException as e:
             print(f"{BEFORE + current_time_hour() + AFTER} Error sending webhook: {e}{reset}")
 
@@ -61,15 +91,15 @@ try:
 
         try:
             if sys.platform.startswith("win"):
-                result = subprocess.run(['ping', '-n', '1', ip], capture_output=True, text=True, timeout=0.1)
+                result = subprocess.run(['ping', '-n', '1', '-w', '1000', ip], capture_output=True, text=True, timeout=2)
             elif sys.platform.startswith("linux"):
-                result = subprocess.run(['ping', '-c', '1', '-W', '1', ip], capture_output=True, text=True, timeout=0.1)
+                result = subprocess.run(['ping', '-c', '1', '-W', '1', ip], capture_output=True, text=True, timeout=2)
             else:
                 ErrorPlatform()
 
             if result.returncode == 0:
                 number_valid += 1
-                if webhook.lower() == 'y':
+                if webhook_enabled:
                     embed_content = {
                         'title': 'Ip Valid !',
                         'description': f"**Ip:**\n```{ip}```",
